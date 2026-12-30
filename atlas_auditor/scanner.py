@@ -37,7 +37,7 @@ def scan_directory(
     repo_label: str,
     atlas_catalog: dict[str, dict[str, Any]],
 ) -> list[Finding]:
-    """Walk a repository and check every file one-by-one against MITRE ATLAS rules."""
+    """Walk a directory and evaluate files against MITRE ATLAS rules."""
     findings: list[Finding] = []
 
     for path in target_dir.rglob("*"):
@@ -83,7 +83,7 @@ def _matches_glob(filename: str, rule: AtlasRule) -> bool:
 
 
 def fetch_github_repos(username: str, max_repos: int = 10, token: str | None = None) -> list[str]:
-    """List public repositories for a GitHub username via the GitHub REST API."""
+    """List public repositories for a GitHub username via GitHub API."""
     headers = {"Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -116,12 +116,12 @@ def write_reports(findings: list[Finding], out_dir: Path) -> None:
     """Export JSON, Markdown, and SARIF 2.1.0 reports."""
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. JSON
+    # JSON
     (out_dir / "atlas_report.json").write_text(
         json.dumps([asdict(f) for f in findings], indent=2), encoding="utf-8"
     )
 
-    # 2. Markdown
+    # Markdown
     md_lines = [
         "# MITRE ATLAS AI Security Audit Report",
         "",
@@ -136,7 +136,7 @@ def write_reports(findings: list[Finding], out_dir: Path) -> None:
         )
     (out_dir / "atlas_report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
-    # 3. SARIF 2.1.0 (for GitHub Code Scanning)
+    # SARIF 2.1.0 for GitHub Code Scanning
     sarif = {
         "version": "2.1.0",
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
