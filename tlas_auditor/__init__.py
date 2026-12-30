@@ -1,7 +1,2 @@
----
-
-### 2. `requirements.txt`
-
-```text
-PyYAML>=6.0.1
-requests>=2.31.0
+"""MITRE ATLAS AI Security Auditor."""
+__version__ = "1.0.0"
