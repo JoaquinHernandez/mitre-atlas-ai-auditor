@@ -1,0 +1,7 @@
+---
+
+### 2. `requirements.txt`
+
+```text
+PyYAML>=6.0.1
+requests>=2.31.0
