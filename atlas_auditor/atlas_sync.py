@@ -13,7 +13,7 @@ DEFAULT_CACHE_PATH = Path(".atlas_cache/ATLAS-latest.yaml")
 
 
 def sync_atlas_data(cache_path: Path = DEFAULT_CACHE_PATH, timeout: int = 30) -> Path:
-    """Download the latest authoritative MITRE ATLAS YAML file."""
+    """Download the latest authoritative MITRE ATLAS YAML file from the official MITRE repository."""
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     resp = requests.get(ATLAS_YAML_URL, timeout=timeout)
     resp.raise_for_status()
@@ -24,12 +24,18 @@ def sync_atlas_data(cache_path: Path = DEFAULT_CACHE_PATH, timeout: int = 30) ->
 def load_atlas_catalog(cache_path: Path = DEFAULT_CACHE_PATH) -> dict[str, dict[str, Any]]:
     """Load ATLAS techniques into a lookup dict keyed by Technique ID (e.g. AML.T0051)."""
     if not cache_path.exists():
-        sync_atlas_data(cache_path)
+        try:
+            sync_atlas_data(cache_path)
+        except Exception as e:
+            # Fallback if offline
+            return {}
 
-    raw = yaml.safe_load(cache_path.read_text(encoding="utf-8"))
+    try:
+        raw = yaml.safe_load(cache_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
     techniques: dict[str, dict[str, Any]] = {}
-
-    # Support both v6+ object lists and legacy matrix structures
     objects = raw.get("objects", []) if isinstance(raw, dict) else []
     if not objects and isinstance(raw, dict):
         for matrix in raw.get("matrices", []):
@@ -49,9 +55,3 @@ def load_atlas_catalog(cache_path: Path = DEFAULT_CACHE_PATH) -> dict[str, dict[
             }
 
     return techniques
-
-
-def export_catalog_summary(catalog: dict[str, dict[str, Any]], out_file: Path) -> None:
-    """Save a clean JSON index of all MITRE ATLAS techniques and their web URLs."""
-    out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(json.dumps(catalog, indent=2), encoding="utf-8")
