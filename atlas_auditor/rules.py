@@ -95,4 +95,19 @@ ATLAS_RULES: list[AtlasRule] = [
             re.IGNORECASE,
         ),
         file_globs=(".py", ".js", ".ts"),
-        remediation="Validate data origin and schema before indexing into vector databases
+        remediation="Validate data origin and schema before indexing into vector databases. Strip malicious control sequences and enforce tenant/user partition isolation.",
+    ),
+    AtlasRule(
+        rule_id="ATLAS-007",
+        atlas_id="AML.T0029",
+        tactic="Impact (Denial of AI Service / Cost Harvesting)",
+        title="LLM Completion Call Lacking max_tokens / Timeout Bounds",
+        severity="MEDIUM",
+        pattern=re.compile(
+            r"(chat\.completions\.create|messages\.create|generate_content)\s*\((?![^)]*(max_tokens|max_output_tokens|timeout))",
+            re.IGNORECASE,
+        ),
+        file_globs=(".py", ".js", ".ts"),
+        remediation="Always supply max_tokens (or max_output_tokens) and client-side timeouts. Implement per-user rate limits and maximum token budgets to prevent financial exhaustion.",
+    ),
+]
